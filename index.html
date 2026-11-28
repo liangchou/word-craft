@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Writing Quest - 4th Grade Studio</title>
+<title>Daily Writing Quest - Writing Studio</title>
 <style>
   :root {
     --bg: #f0f4f8;
@@ -13,6 +13,8 @@
     --secondary: #64748b;
     --accent: #f59e0b;
     --success: #10b981;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
     --purple: #8b5cf6;
     --text: #1e293b;
     --muted: #64748b;
@@ -187,6 +189,13 @@
     transition: border-color 0.2s;
   }
 
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
   input:focus, textarea:focus {
     outline: none;
     border-color: var(--primary);
@@ -271,6 +280,7 @@
   .brick-card.active {
     display: block;
     border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
     animation: fadeIn 0.25s ease;
   }
 
@@ -352,6 +362,12 @@
     border-top: 1px dashed #e2e8f0;
   }
 
+  .next-brick-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
   /* Buttons */
   .btn-row {
     display: flex;
@@ -378,9 +394,12 @@
   .btn.secondary:hover { background: #cbd5e1; }
   .btn.success { background: var(--success); }
   .btn.success:hover { background: #059669; }
+  .btn.danger { background: var(--danger); color: white; }
+  .btn.danger:hover { background: var(--danger-dark); }
   .btn.purple { background: var(--purple); }
   .btn.purple:hover { background: #7c3aed; }
   .btn.small { padding: 8px 14px; font-size: 14px; }
+  .btn.tiny { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
 
   /* Stage 4 Editing & Polishing */
   #polish-editor {
@@ -432,6 +451,30 @@
     color: #1e40af;
   }
 
+  /* Claim Feedback Banner */
+  .claim-feedback {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: #ecfdf5;
+    border: 2px solid #6ee7b7;
+    color: #065f46;
+    animation: fadeIn 0.25s ease;
+  }
+  .claim-feedback.show {
+    display: block;
+  }
+  .claim-feedback-title {
+    font-weight: 800;
+    font-size: 1.08em;
+    margin-bottom: 6px;
+  }
+  .claim-feedback-details {
+    font-size: 0.94em;
+    line-height: 1.55;
+  }
+
   /* AI Coach Box */
   .ai-box {
     margin-top: 18px;
@@ -466,15 +509,45 @@
     padding: 14px;
     margin-bottom: 12px;
     background: #f8fafc;
+    transition: border-color 0.25s, background-color 0.25s;
+  }
+
+  .story-item.just-saved {
+    border-color: #34d399;
+    background: #ecfdf5;
   }
 
   .story-meta {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 0.85em;
     color: var(--muted);
     font-weight: 700;
     margin-bottom: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .story-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .delete-story-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.9em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .delete-story-btn:hover {
+    background: #fecaca;
   }
 
   .story-title {
@@ -526,6 +599,12 @@
     z-index: 200;
   }
   .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 </head>
 <body>
@@ -560,7 +639,7 @@
     <p class="stage-sub">Pick a topic you care about, then choose what kind of writing quest this is.</p>
 
     <label for="topic-input">What do you want to write about today?</label>
-    <input type="text" id="topic-input" placeholder="e.g., Why kids should have longer recess, or My dream treehouse">
+    <input type="text" id="topic-input" spellcheck="true" placeholder="e.g., Why kids should have longer recess, or My dream treehouse">
 
     <label style="margin-top: 18px;">Pick Your Quest Type:</label>
     <div class="mode-grid">
@@ -585,14 +664,14 @@
     <p class="stage-sub">Before writing sentences, dump your brain! Just type <strong>1 to 3 keywords</strong> per gem.</p>
 
     <div class="draft-banner">
-      ⚡ Brainstorm Rule: Keywords only! Do NOT write full sentences yet, and do NOT worry about spelling!
+      ⚡ Brainstorm Rule: Keywords only! Do NOT write full sentences yet, and use the red spellcheck lines to practice spelling!
     </div>
 
     <div class="gem-box" id="gem-box-1">
       <div class="gem-icon">💎</div>
       <div style="flex: 1;">
         <label for="gem-1" id="gem-1-label">Idea Gem #1 (First reason or event)</label>
-        <input type="text" id="gem-1" placeholder="e.g., more energy, or found a map" oninput="updateGemsUI()">
+        <input type="text" id="gem-1" spellcheck="true" placeholder="e.g., more energy, or found a map" oninput="updateGemsUI()">
       </div>
     </div>
 
@@ -600,7 +679,7 @@
       <div class="gem-icon">💎</div>
       <div style="flex: 1;">
         <label for="gem-2" id="gem-2-label">Idea Gem #2 (Second reason or event)</label>
-        <input type="text" id="gem-2" placeholder="e.g., play with friends, or dark cave" oninput="updateGemsUI()">
+        <input type="text" id="gem-2" spellcheck="true" placeholder="e.g., play with friends, or dark cave" oninput="updateGemsUI()">
       </div>
     </div>
 
@@ -626,8 +705,8 @@
         <div class="hint-chips" id="chips-1"></div>
       </div>
       <label for="sent-open" id="lbl-open">Introduce your topic so the reader knows what this is about:</label>
-      <input type="text" id="sent-open" placeholder="Write 1 opening sentence...">
-      <div class="btn-row" style="justify-content: flex-end; margin-top: 12px;">
+      <textarea id="sent-open" rows="2" spellcheck="true" placeholder="Write 1 opening sentence..."></textarea>
+      <div class="next-brick-row" id="next-row-1">
         <button class="btn small" onclick="unlockBrick(2)">Next Brick ⬇️ (1/4)</button>
       </div>
     </div>
@@ -644,13 +723,13 @@
         <div class="hint-chips" id="chips-2"></div>
       </div>
       <label for="sent-p1" id="lbl-p1">Turn Gem #1 into 1 clear sentence:</label>
-      <input type="text" id="sent-p1" placeholder="Write 1 sentence about Gem #1...">
+      <textarea id="sent-p1" rows="2" spellcheck="true" placeholder="Write 1 sentence about Gem #1..."></textarea>
 
       <div class="sub-question">
         <label for="sent-d1" id="lbl-d1">🔍 Zoom In! Add 1 detail sentence (Why? How? Give an example!):</label>
-        <input type="text" id="sent-d1" placeholder="Tell me more about it...">
+        <textarea id="sent-d1" rows="3" spellcheck="true" placeholder="Tell me more about it..."></textarea>
       </div>
-      <div class="btn-row" style="justify-content: flex-end; margin-top: 12px;">
+      <div class="next-brick-row" id="next-row-2">
         <button class="btn small" onclick="unlockBrick(3)">Next Brick ⬇️ (2/4)</button>
       </div>
     </div>
@@ -667,13 +746,13 @@
         <div class="hint-chips" id="chips-3"></div>
       </div>
       <label for="sent-p2" id="lbl-p2">Turn Gem #2 into 1 clear sentence:</label>
-      <input type="text" id="sent-p2" placeholder="Write 1 sentence about Gem #2...">
+      <textarea id="sent-p2" rows="2" spellcheck="true" placeholder="Write 1 sentence about Gem #2..."></textarea>
 
       <div class="sub-question">
         <label for="sent-d2" id="lbl-d2">🔍 Zoom In! Add 1 detail sentence (What happened next? Why does it matter?):</label>
-        <input type="text" id="sent-d2" placeholder="Tell me more about it...">
+        <textarea id="sent-d2" rows="3" spellcheck="true" placeholder="Tell me more about it..."></textarea>
       </div>
-      <div class="btn-row" style="justify-content: flex-end; margin-top: 12px;">
+      <div class="next-brick-row" id="next-row-3">
         <button class="btn small" onclick="unlockBrick(4)">Next Brick ⬇️ (3/4)</button>
       </div>
     </div>
@@ -689,7 +768,7 @@
         <div class="hint-chips" id="chips-4"></div>
       </div>
       <label for="sent-end" id="lbl-end">Wrap up your writing with a strong final thought:</label>
-      <input type="text" id="sent-end" placeholder="Write 1 closing sentence...">
+      <textarea id="sent-end" rows="2" spellcheck="true" placeholder="Write 1 closing sentence..."></textarea>
     </div>
 
     <div class="btn-row">
@@ -703,8 +782,8 @@
     <h2 class="stage-header">🏆 Stage 4: Editor's Desk & Victory</h2>
     <p class="stage-sub">Your bricks are assembled below! <strong>Edit directly in the box</strong> to make your paragraph flow smoothly.</p>
 
-    <label for="polish-editor">Your Paragraph (Click inside to fix capitals, periods, or smooth out sentences):</label>
-    <textarea id="polish-editor" rows="7" oninput="runOfflineDetective()"></textarea>
+    <label for="polish-editor">Your Paragraph (Click inside to fix capitals, periods, spelling, or smooth out sentences):</label>
+    <textarea id="polish-editor" rows="7" spellcheck="true" oninput="runOfflineDetective()"></textarea>
     <div class="word-counter" id="word-count-display">0 words</div>
 
     <!-- Offline Detective -->
@@ -714,7 +793,7 @@
 
     <!-- Detective Checklist -->
     <div class="detective-box">
-      <div style="font-weight: 800; margin-bottom: 10px;">🔎 Editor's Checklist (Check all 3 to unlock your reward!):</div>
+      <div style="font-weight: 800; margin-bottom: 10px;">🔎 Editor's Checklist (Check all 4 to unlock your reward!):</div>
       <label class="check-item">
         <input type="checkbox" class="quest-check" onchange="checkAllDone()">
         <span><strong>Capital Hunt:</strong> Does every sentence start with a CAPITAL letter?</span>
@@ -722,6 +801,10 @@
       <label class="check-item">
         <input type="checkbox" class="quest-check" onchange="checkAllDone()">
         <span><strong>Ending Punctuation:</strong> Does every sentence end with a period (<code>.</code>), <code>!</code>, or <code>?</code>?</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" class="quest-check" onchange="checkAllDone()">
+        <span><strong>Spelling Check:</strong> Check and fix all red spelling underlines (檢查並修正所有紅色拼字底線).</span>
       </label>
       <label class="check-item">
         <input type="checkbox" class="quest-check" onchange="checkAllDone()">
@@ -751,13 +834,15 @@
         <button class="btn success" id="btn-claim" onclick="claimReward()" disabled style="opacity: 0.5;">🔥 Claim Streak & Save!</button>
       </div>
     </div>
+
+    <div class="claim-feedback" id="claim-feedback-box"></div>
   </div>
 
   <!-- Trophy Room / Saved Stories -->
-  <div class="trophy-section">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+  <div class="trophy-section" id="trophy-room">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap;">
       <h3 style="margin: 0;">📚 My Story Trophy Room (<span id="total-stories-count">0</span>)</h3>
-      <button class="btn secondary small" onclick="startNewQuest()">➕ Start New Quest</button>
+      <button class="btn secondary small" onclick="requestStartNewQuest()">➕ Start New Quest</button>
     </div>
     <div id="trophy-list">
       <p style="color: var(--muted); font-size: 0.95em;">No stories saved yet. Finish your first quest to unlock your trophy room!</p>
@@ -781,6 +866,18 @@
   </div>
 </div>
 
+<!-- In-Page Confirmation Modal -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-card">
+    <h3 style="margin-top: 0;" id="confirm-modal-title">Confirm Action</h3>
+    <p style="font-size: 0.96em; color: var(--muted);" id="confirm-modal-message"></p>
+    <div class="btn-row" style="justify-content: flex-end;">
+      <button class="btn secondary" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn danger" id="confirm-modal-btn" onclick="confirmModalAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">Saved!</div>
 
 <script>
@@ -790,6 +887,8 @@
   let currentMode = 'opinion';
   let currentStage = 1;
   let unlockedBrickCount = 1;
+  let lastSavedStoryId = null;
+  let pendingConfirmCallback = null;
 
   const modeConfig = {
     opinion: {
@@ -829,11 +928,35 @@
     updateGemsUI();
   };
 
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.innerText = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   function selectMode(mode) {
@@ -880,18 +1003,39 @@
     document.getElementById(id).classList.toggle('open');
   }
 
-  function unlockBrick(num) {
-    if (num > unlockedBrickCount) unlockedBrickCount = num;
+  function renderBricks(activeNum, shouldFocus = false) {
+    const targetActive = Math.min(Math.max(activeNum || unlockedBrickCount, 1), 4);
     for (let i = 1; i <= 4; i++) {
       const card = document.getElementById(`brick-${i}`);
-      if (i < unlockedBrickCount) {
-        card.className = 'brick-card completed';
-      } else if (i === unlockedBrickCount) {
+      if (i === targetActive && i <= unlockedBrickCount) {
         card.className = 'brick-card active';
+      } else if (i <= unlockedBrickCount) {
+        card.className = 'brick-card completed';
       } else {
         card.className = 'brick-card';
       }
+
+      const nextRow = document.getElementById(`next-row-${i}`);
+      if (nextRow) {
+        nextRow.style.display = (i >= unlockedBrickCount) ? 'flex' : 'none';
+      }
     }
+
+    if (shouldFocus) {
+      const activeCard = document.getElementById(`brick-${targetActive}`);
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const focusTarget = activeCard.querySelector('textarea, input');
+        if (focusTarget) {
+          setTimeout(() => focusTarget.focus(), 200);
+        }
+      }
+    }
+  }
+
+  function unlockBrick(num) {
+    if (num > unlockedBrickCount) unlockedBrickCount = num;
+    renderBricks(num, true);
     saveDraft();
   }
 
@@ -931,7 +1075,6 @@
     ].filter(Boolean);
 
     const editor = document.getElementById('polish-editor');
-    // Only auto-fill if editor is currently empty or user hasn't customized heavily
     editor.value = parts.join(' ');
     runOfflineDetective();
   }
@@ -959,15 +1102,15 @@
         }
       }
       const boringWords = ['good', 'bad', 'nice', 'big', 'fun'];
-      const foundBoring = boringWords.find(w => new RegExp(`\b${w}\b`, 'i').test(text));
+      const foundBoring = boringWords.find(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
       if (foundBoring) {
-        tips.push(`Word Upgrade Challenge: You used "${foundBoring}". Can you swap it for a stronger 4th-grade word?`);
+        tips.push(`Word Upgrade Challenge: You used "${foundBoring}". Can you swap it for a stronger, more vivid word?`);
       }
     }
 
     const box = document.getElementById('offline-detective-box');
     if (tips.length === 0) {
-      box.innerHTML = `🕵️ <strong>Auto-Scanner:</strong> No basic errors spotted! Read it out loud to double check.`;
+      box.innerHTML = `🕵️ <strong>Auto-Scanner:</strong> No basic errors spotted! Check for red spelling lines and read it out loud to double check.`;
     } else {
       box.innerHTML = `🕵️ <strong>Auto-Scanner Clues:</strong><ul style="margin: 6px 0 0 18px; padding: 0;">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
     }
@@ -987,6 +1130,13 @@
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
 
+  function getRankTitle(count) {
+    if (count >= 10) return "👑 Word Master";
+    if (count >= 6) return "🏰 Story Builder";
+    if (count >= 3) return "🧭 Idea Explorer";
+    return "🏅 Rookie Writer";
+  }
+
   function claimReward() {
     const topic = document.getElementById('topic-input').value.trim() || 'Untitled Quest';
     const text = document.getElementById('polish-editor').value.trim();
@@ -997,40 +1147,81 @@
 
     const meta = getMeta();
     const today = getTodayString();
+    const prevRank = getRankTitle(meta.stories.length);
+    let streakStatusMsg = '';
 
     if (meta.lastCompletedDate !== today) {
-      // Check if yesterday
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
 
       if (meta.lastCompletedDate === yStr) {
         meta.streak += 1;
+        streakStatusMsg = `🔥 Your streak grew to <strong>${meta.streak} Day(s)</strong> in a row!`;
       } else {
         meta.streak = 1;
+        streakStatusMsg = `🔥 New streak started: <strong>1 Day Streak</strong>!`;
       }
       meta.lastCompletedDate = today;
+    } else {
+      streakStatusMsg = `🔥 Today's streak (<strong>${meta.streak} Day(s)</strong>) was already claimed earlier today, and your new story was still saved!`;
     }
 
     const words = text.split(/\s+/).filter(Boolean).length;
+    const newId = Date.now();
     meta.stories.unshift({
-      id: Date.now(),
+      id: newId,
       date: today,
       topic: topic,
       mode: currentMode,
       words: words,
       text: text
     });
+    lastSavedStoryId = newId;
 
-    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    safeStorageSet(META_KEY, JSON.stringify(meta));
     renderMeta();
-    showToast(`🎉 Quest Complete! Streak: ${meta.streak} Day(s)!`);
+
+    const newRank = getRankTitle(meta.stories.length);
+    const rankMsg = newRank !== prevRank
+      ? `🎉 Level Up! You are now a <strong>${newRank}</strong>!`
+      : `🏅 Current Rank: <strong>${newRank}</strong> (${meta.stories.length} saved stories total).`;
+
+    const feedbackBox = document.getElementById('claim-feedback-box');
+    feedbackBox.innerHTML = `
+      <div class="claim-feedback-title">🎉 Quest Saved to Your Trophy Room!</div>
+      <div class="claim-feedback-details">
+        <div>📚 Saved <strong>"${escapeHtml(topic)}"</strong> (${words} words) to <strong>My Story Trophy Room</strong> below.</div>
+        <div>${streakStatusMsg}</div>
+        <div>${rankMsg}</div>
+        <div style="margin-top: 10px;">
+          <button class="btn success small" onclick="scrollToTrophyRoom()">⬇️ View in Trophy Room</button>
+        </div>
+      </div>
+    `;
+    feedbackBox.classList.add('show');
+
+    showToast(`🎉 Saved "${topic}"! Streak: ${meta.streak} Day(s)!`);
+  }
+
+  function scrollToTrophyRoom() {
+    document.getElementById('trophy-room').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function getMeta() {
-    const raw = localStorage.getItem(META_KEY);
+    const raw = safeStorageGet(META_KEY);
     if (!raw) return { streak: 0, lastCompletedDate: '', stories: [], apiKey: '' };
-    return JSON.parse(raw);
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        streak: parsed.streak || 0,
+        lastCompletedDate: parsed.lastCompletedDate || '',
+        stories: Array.isArray(parsed.stories) ? parsed.stories : [],
+        apiKey: parsed.apiKey || ''
+      };
+    } catch (e) {
+      return { streak: 0, lastCompletedDate: '', stories: [], apiKey: '' };
+    }
   }
 
   function renderMeta() {
@@ -1038,37 +1229,88 @@
     document.getElementById('streak-badge').innerText = `🔥 ${meta.streak} Day Streak`;
 
     const count = meta.stories.length;
-    let rank = "🏅 Rookie Writer";
-    if (count >= 10) rank = "👑 Word Master";
-    else if (count >= 6) rank = "🏰 Story Builder";
-    else if (count >= 3) rank = "🧭 Idea Explorer";
-    document.getElementById('rank-badge').innerText = rank;
-
+    document.getElementById('rank-badge').innerText = getRankTitle(count);
     document.getElementById('total-stories-count').innerText = count;
+
     const list = document.getElementById('trophy-list');
     if (count === 0) {
       list.innerHTML = `<p style="color: var(--muted); font-size: 0.95em;">No stories saved yet. Finish your first quest to unlock your trophy room!</p>`;
     } else {
-      list.innerHTML = meta.stories.map(s => `
-        <div class="story-item">
+      list.innerHTML = meta.stories.map((s, idx) => `
+        <div class="story-item ${s.id === lastSavedStoryId ? 'just-saved' : ''}">
           <div class="story-meta">
-            <span>📅 ${s.date} • ${s.mode === 'opinion' ? '💡 Opinion' : '📖 Story'}</span>
-            <span>${s.words} words</span>
+            <span>📅 ${escapeHtml(String(s.date || ''))} • ${s.mode === 'opinion' ? '💡 Opinion' : '📖 Story'}</span>
+            <div class="story-meta-right">
+              <span>${s.words || 0} words</span>
+              <button class="delete-story-btn" onclick="requestDeleteStory(${idx})" title="Delete this story">🗑️ Delete</button>
+            </div>
           </div>
-          <div class="story-title">${escapeHtml(s.topic)}</div>
-          <div class="story-body">${escapeHtml(s.text)}</div>
+          <div class="story-title">${escapeHtml(s.topic || 'Untitled Quest')}</div>
+          <div class="story-body">${escapeHtml(s.text || '')}</div>
         </div>
       `).join('');
     }
+  }
+
+  function requestDeleteStory(index) {
+    const meta = getMeta();
+    const story = meta.stories[index];
+    if (!story) return;
+    openConfirmModal(
+      '🗑️ Delete Story?',
+      `Are you sure you want to delete "${story.topic || 'Untitled Quest'}" from your Trophy Room? Your streak will not be affected.`,
+      'Delete Story',
+      true,
+      () => {
+        const latestMeta = getMeta();
+        latestMeta.stories.splice(index, 1);
+        safeStorageSet(META_KEY, JSON.stringify(latestMeta));
+        if (story.id && story.id === lastSavedStoryId) {
+          lastSavedStoryId = null;
+        }
+        renderMeta();
+        showToast('🗑️ Story deleted from Trophy Room.');
+      }
+    );
   }
 
   function escapeHtml(str) {
     return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
 
+  function openConfirmModal(title, message, btnText, isDanger, onConfirm) {
+    document.getElementById('confirm-modal-title').innerText = title;
+    document.getElementById('confirm-modal-message').innerText = message;
+    const btn = document.getElementById('confirm-modal-btn');
+    btn.innerText = btnText;
+    btn.className = isDanger ? 'btn danger' : 'btn';
+    pendingConfirmCallback = onConfirm;
+    document.getElementById('confirm-modal').classList.add('open');
+  }
+
+  function closeConfirmModal() {
+    pendingConfirmCallback = null;
+    document.getElementById('confirm-modal').classList.remove('open');
+  }
+
+  function confirmModalAction() {
+    const cb = pendingConfirmCallback;
+    closeConfirmModal();
+    if (cb) cb();
+  }
+
+  function requestStartNewQuest() {
+    openConfirmModal(
+      '➕ Start New Quest?',
+      'Start a brand new writing quest? (Make sure you saved your current one first!)',
+      'Start New Quest',
+      false,
+      startNewQuest
+    );
+  }
+
   function startNewQuest() {
-    if (!confirm("Start a brand new writing quest? (Make sure you saved your current one first!)")) return;
-    localStorage.removeItem(STATE_KEY);
+    safeStorageRemove(STATE_KEY);
     document.getElementById('topic-input').value = '';
     document.getElementById('gem-1').value = '';
     document.getElementById('gem-2').value = '';
@@ -1080,10 +1322,12 @@
     document.getElementById('sent-end').value = '';
     document.getElementById('polish-editor').value = '';
     document.getElementById('ai-response-box').style.display = 'none';
+    document.getElementById('claim-feedback-box').classList.remove('show');
+    document.getElementById('claim-feedback-box').innerHTML = '';
     document.querySelectorAll('.quest-check').forEach(c => c.checked = false);
     checkAllDone();
     unlockedBrickCount = 1;
-    unlockBrick(1);
+    renderBricks(1, false);
     updateGemsUI();
     goToStage(1);
   }
@@ -1106,11 +1350,11 @@ ${text}`;
   function buildCoachPrompt() {
     const topic = document.getElementById('topic-input').value.trim();
     const text = document.getElementById('polish-editor').value.trim();
-    return `You are a friendly, encouraging 4th-grade writing coach in the US. A 9-year-old student just wrote this short draft on the topic "${topic}":
+    return `You are a friendly, encouraging writing coach. A student just wrote this short draft on the topic "${topic}":
 
 "${text}"
 
-Please give feedback using ONLY this simple structure (keep total response under 110 words, use easy 4th-grade English):
+Please give feedback using ONLY this simple structure (keep total response under 110 words, use clear, encouraging English):
 🌟 Two Stars: Praise 2 specific good things about their ideas, details, or word choice.
 🪄 One Wish: Give 1 clear, gentle tip on how they can make one sentence clearer, add a detail, or fix a grammar/flow issue. Do NOT rewrite the paragraph for them—let them fix it themselves!`;
   }
@@ -1164,9 +1408,29 @@ Please give feedback using ONLY this simple structure (keep total response under
 
   function copyPromptForAI() {
     const prompt = buildCoachPrompt();
-    navigator.clipboard.writeText(prompt).then(() => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(() => {
+        showToast("📋 Prompt copied! Paste it into Gemini or ChatGPT.");
+      }).catch(() => fallbackCopy(prompt));
+    } else {
+      fallbackCopy(prompt);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
       showToast("📋 Prompt copied! Paste it into Gemini or ChatGPT.");
-    });
+    } catch (e) {
+      showToast("Could not copy automatically.");
+    }
+    document.body.removeChild(ta);
   }
 
   /* Settings Modal */
@@ -1183,7 +1447,7 @@ Please give feedback using ONLY this simple structure (keep total response under
   function saveSettings() {
     const meta = getMeta();
     meta.apiKey = document.getElementById('api-key-input').value.trim();
-    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    safeStorageSet(META_KEY, JSON.stringify(meta));
     closeSettings();
     showToast("⚙️ Settings saved!");
   }
@@ -1204,28 +1468,35 @@ Please give feedback using ONLY this simple structure (keep total response under
       polish: document.getElementById('polish-editor').value,
       unlockedBrickCount: unlockedBrickCount
     };
-    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    safeStorageSet(STATE_KEY, JSON.stringify(state));
   }
 
   function loadDraft() {
-    const raw = localStorage.getItem(STATE_KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    currentMode = s.mode || 'opinion';
-    document.getElementById('mode-opinion').classList.toggle('selected', currentMode === 'opinion');
-    document.getElementById('mode-story').classList.toggle('selected', currentMode === 'story');
-    document.getElementById('topic-input').value = s.topic || '';
-    document.getElementById('gem-1').value = s.gem1 || '';
-    document.getElementById('gem-2').value = s.gem2 || '';
-    document.getElementById('sent-open').value = s.open || '';
-    document.getElementById('sent-p1').value = s.p1 || '';
-    document.getElementById('sent-d1').value = s.d1 || '';
-    document.getElementById('sent-p2').value = s.p2 || '';
-    document.getElementById('sent-d2').value = s.d2 || '';
-    document.getElementById('sent-end').value = s.end || '';
-    document.getElementById('polish-editor').value = s.polish || '';
-    unlockedBrickCount = s.unlockedBrickCount || 1;
-    unlockBrick(unlockedBrickCount);
+    const raw = safeStorageGet(STATE_KEY);
+    if (!raw) {
+      renderBricks(1, false);
+      return;
+    }
+    try {
+      const s = JSON.parse(raw);
+      currentMode = s.mode || 'opinion';
+      document.getElementById('mode-opinion').classList.toggle('selected', currentMode === 'opinion');
+      document.getElementById('mode-story').classList.toggle('selected', currentMode === 'story');
+      document.getElementById('topic-input').value = s.topic || '';
+      document.getElementById('gem-1').value = s.gem1 || '';
+      document.getElementById('gem-2').value = s.gem2 || '';
+      document.getElementById('sent-open').value = s.open || '';
+      document.getElementById('sent-p1').value = s.p1 || '';
+      document.getElementById('sent-d1').value = s.d1 || '';
+      document.getElementById('sent-p2').value = s.p2 || '';
+      document.getElementById('sent-d2').value = s.d2 || '';
+      document.getElementById('sent-end').value = s.end || '';
+      document.getElementById('polish-editor').value = s.polish || '';
+      unlockedBrickCount = s.unlockedBrickCount || 1;
+      renderBricks(unlockedBrickCount, false);
+    } catch (e) {
+      renderBricks(1, false);
+    }
   }
 
   // Attach auto-save to inputs
