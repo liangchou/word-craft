@@ -791,27 +791,6 @@
       🕵️ <strong>Auto-Scanner:</strong> Looking good!
     </div>
 
-    <!-- Detective Checklist -->
-    <div class="detective-box">
-      <div style="font-weight: 800; margin-bottom: 10px;">🔎 Editor's Checklist (Check all 4 to unlock your reward!):</div>
-      <label class="check-item">
-        <input type="checkbox" class="quest-check" onchange="checkAllDone()">
-        <span><strong>Capital Hunt:</strong> Does every sentence start with a CAPITAL letter?</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" class="quest-check" onchange="checkAllDone()">
-        <span><strong>Ending Punctuation:</strong> Does every sentence end with a period (<code>.</code>), <code>!</code>, or <code>?</code>?</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" class="quest-check" onchange="checkAllDone()">
-        <span><strong>Spelling Check:</strong> Did I check and fix all red spelling underlines?</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" class="quest-check" onchange="checkAllDone()">
-        <span><strong>Read-Aloud Test:</strong> Did I read it out loud and fix any bumpy parts?</span>
-      </label>
-    </div>
-
     <!-- AI Writing Coach Section -->
     <div class="ai-box">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -831,7 +810,7 @@
       <button class="btn secondary" onclick="goToStage(3)">⬅️ Back to Bricks</button>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <button class="btn secondary" onclick="downloadTxt()">💾 Download .txt</button>
-        <button class="btn success" id="btn-claim" onclick="claimReward()" disabled style="opacity: 0.5;">🔥 Claim Streak & Save!</button>
+        <button class="btn success" id="btn-claim" onclick="claimReward()">🔥 Claim Streak & Save!</button>
       </div>
     </div>
 
@@ -1079,50 +1058,54 @@
     runOfflineDetective();
   }
 
+  function updateClaimButton(hasText) {
+    const btn = document.getElementById('btn-claim');
+    btn.disabled = !hasText;
+    btn.style.opacity = hasText ? '1' : '0.5';
+  }
+
   function runOfflineDetective() {
     const text = document.getElementById('polish-editor').value.trim();
     const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
     document.getElementById('word-count-display').innerText = `${words} words`;
+    updateClaimButton(text.length > 0);
 
     const tips = [];
     if (text.length > 0) {
-      if (!/[.!?]$/.test(text)) {
-        tips.push("Missing an ending punctuation mark (. ! ?) at the very end.");
-      }
       if (/^[a-z]/.test(text)) {
-        tips.push("The very first letter of your paragraph should be capitalized.");
+        tips.push("<strong>Capital Hunt:</strong> The very first letter of your paragraph should be capitalized.");
+      }
+      if (/[.!?]\s+[a-z]/.test(text)) {
+        tips.push("<strong>Capital Hunt:</strong> One of your sentences after <code>.</code> <code>!</code> or <code>?</code> starts with a lowercase letter.");
+      }
+      if (!/[.!?]$/.test(text)) {
+        tips.push("<strong>Ending Punctuation:</strong> Missing an ending punctuation mark (<code>.</code> <code>!</code> <code>?</code>) at the very end.");
       }
       const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
       for (let i = 1; i < sentences.length; i++) {
         const prevFirst = sentences[i-1].split(/\s+/)[0]?.toLowerCase();
         const currFirst = sentences[i].split(/\s+/)[0]?.toLowerCase();
         if (prevFirst && prevFirst === currFirst) {
-          tips.push(`Two sentences in a row start with "${sentences[i].split(/\s+/)[0]}". Can you change one to make it flow better?`);
+          tips.push(`<strong>Flow Check:</strong> Two sentences in a row start with "${escapeHtml(sentences[i].split(/\s+/)[0])}". Can you change one to make it flow better?`);
           break;
         }
       }
       const boringWords = ['good', 'bad', 'nice', 'big', 'fun'];
       const foundBoring = boringWords.find(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
       if (foundBoring) {
-        tips.push(`Word Upgrade Challenge: You used "${foundBoring}". Can you swap it for a stronger, more vivid word?`);
+        tips.push(`<strong>Word Upgrade Challenge:</strong> You used "${foundBoring}". Can you swap it for a stronger, more vivid word?`);
       }
     }
 
     const box = document.getElementById('offline-detective-box');
+    const reminder = `<strong>Spelling &amp; Read-Aloud Check:</strong> Fix any red spelling underlines and read it out loud to catch bumpy parts.`;
     if (tips.length === 0) {
-      box.innerHTML = `🕵️ <strong>Auto-Scanner:</strong> No basic errors spotted! Check for red spelling lines and read it out loud to double check.`;
+      box.innerHTML = `🕵️ <strong>Auto-Scanner:</strong> No basic capital or punctuation errors spotted! ${reminder}`;
     } else {
+      tips.push(reminder);
       box.innerHTML = `🕵️ <strong>Auto-Scanner Clues:</strong><ul style="margin: 6px 0 0 18px; padding: 0;">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
     }
     saveDraft();
-  }
-
-  function checkAllDone() {
-    const checks = Array.from(document.querySelectorAll('.quest-check'));
-    const allChecked = checks.every(c => c.checked);
-    const btn = document.getElementById('btn-claim');
-    btn.disabled = !allChecked;
-    btn.style.opacity = allChecked ? '1' : '0.5';
   }
 
   function getTodayString() {
@@ -1327,8 +1310,7 @@
     document.getElementById('offline-detective-box').innerHTML = '🕵️ <strong>Auto-Scanner:</strong> Looking good!';
     document.getElementById('ai-response-box').style.display = 'none';
     document.getElementById('ai-response-box').innerText = '';
-    document.querySelectorAll('.quest-check').forEach(c => c.checked = false);
-    checkAllDone();
+    updateClaimButton(false);
     unlockedBrickCount = 1;
     renderBricks(1, false);
     document.getElementById('gem-box-1').classList.remove('lit');
@@ -1565,6 +1547,7 @@ Please give feedback using ONLY this simple structure (keep total response under
       document.getElementById('polish-editor').value = s.polish || '';
       unlockedBrickCount = s.unlockedBrickCount || 1;
       renderBricks(unlockedBrickCount, false);
+      updateClaimButton((s.polish || '').trim().length > 0);
     } catch (e) {
       renderBricks(1, false);
     }
