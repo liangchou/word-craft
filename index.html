@@ -1181,6 +1181,7 @@
 
     safeStorageSet(META_KEY, JSON.stringify(meta));
     renderMeta();
+    resetStageFields();
 
     const newRank = getRankTitle(meta.stories.length);
     const rankMsg = newRank !== prevRank
@@ -1194,8 +1195,10 @@
         <div>📚 Saved <strong>"${escapeHtml(topic)}"</strong> (${words} words) to <strong>My Story Trophy Room</strong> below.</div>
         <div>${streakStatusMsg}</div>
         <div>${rankMsg}</div>
-        <div style="margin-top: 10px;">
+        <div>🧹 All stage drafts have been reset and are ready for your next quest!</div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn success small" onclick="scrollToTrophyRoom()">⬇️ View in Trophy Room</button>
+          <button class="btn small" onclick="goToStage(1)">🚀 Start Next Quest</button>
         </div>
       </div>
     `;
@@ -1309,8 +1312,7 @@
     );
   }
 
-  function startNewQuest() {
-    safeStorageRemove(STATE_KEY);
+  function resetStageFields() {
     document.getElementById('topic-input').value = '';
     document.getElementById('gem-1').value = '';
     document.getElementById('gem-2').value = '';
@@ -1321,20 +1323,44 @@
     document.getElementById('sent-d2').value = '';
     document.getElementById('sent-end').value = '';
     document.getElementById('polish-editor').value = '';
+    document.getElementById('word-count-display').innerText = '0 words';
+    document.getElementById('offline-detective-box').innerHTML = '🕵️ <strong>Auto-Scanner:</strong> Looking good!';
     document.getElementById('ai-response-box').style.display = 'none';
-    document.getElementById('claim-feedback-box').classList.remove('show');
-    document.getElementById('claim-feedback-box').innerHTML = '';
+    document.getElementById('ai-response-box').innerText = '';
     document.querySelectorAll('.quest-check').forEach(c => c.checked = false);
     checkAllDone();
     unlockedBrickCount = 1;
     renderBricks(1, false);
-    updateGemsUI();
+    document.getElementById('gem-box-1').classList.remove('lit');
+    document.getElementById('gem-box-2').classList.remove('lit');
+    document.getElementById('rem-gem-1').innerText = '(No keyword yet)';
+    document.getElementById('rem-gem-2').innerText = '(No keyword yet)';
+    safeStorageRemove(STATE_KEY);
+  }
+
+  function startNewQuest() {
+    resetStageFields();
+    document.getElementById('claim-feedback-box').classList.remove('show');
+    document.getElementById('claim-feedback-box').innerHTML = '';
     goToStage(1);
+    safeStorageRemove(STATE_KEY);
   }
 
   function downloadTxt() {
-    const topic = document.getElementById('topic-input').value.trim() || 'My Writing Quest';
-    const text = document.getElementById('polish-editor').value.trim();
+    let topic = document.getElementById('topic-input').value.trim();
+    let text = document.getElementById('polish-editor').value.trim();
+    if (!text && lastSavedStoryId) {
+      const saved = getMeta().stories.find(s => s.id === lastSavedStoryId);
+      if (saved) {
+        topic = saved.topic;
+        text = saved.text;
+      }
+    }
+    if (!text) {
+      showToast("Write something first!");
+      return;
+    }
+    topic = topic || 'My Writing Quest';
     const content = `${topic.toUpperCase()}
 Date: ${getTodayString()}
 
