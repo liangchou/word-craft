@@ -796,7 +796,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <strong>🤖 AI Writing Coach</strong>
-          <div style="font-size: 0.86em; color: var(--muted);">Get 2 Stars 🌟 and 1 Wish 🪄 to make your writing even better!</div>
+          <div style="font-size: 0.86em; color: var(--muted);">Get clear strengths, grammar fixes, and 1 concrete "Before → After" sentence upgrade!</div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn purple small" id="btn-ask-ai" onclick="askAICoach()">🤖 Ask AI Coach</button>
@@ -1358,13 +1358,18 @@ ${text}`;
   function buildCoachPrompt() {
     const topic = document.getElementById('topic-input').value.trim();
     const text = document.getElementById('polish-editor').value.trim();
-    return `You are a friendly, encouraging writing coach. A student just wrote this short draft on the topic "${topic}":
+    return `You are a friendly, encouraging writing coach. A student just wrote this draft on the topic "${topic}":
 
 "${text}"
 
-Please give feedback using ONLY this simple structure (keep total response under 110 words, use clear, encouraging English):
-🌟 Two Stars: Praise 2 specific good things about their ideas, details, or word choice.
-🪄 One Wish: Give 1 clear, gentle tip on how they can make one sentence clearer, add a detail, or fix a grammar/flow issue. Do NOT rewrite the paragraph for them—let them fix it themselves!`;
+Please give helpful, kid-friendly feedback using ONLY this structure (keep total response around 140–200 words, in clear, encouraging English):
+🌟 What Worked Well: Name 2 specific things that are strong about their ideas, voice, or details.
+🔧 Quick Fixes: Point out any grammar, punctuation, or spelling slips (if any) and briefly explain how to fix them. If none, say "Clean mechanics—no grammar or spelling slips spotted!"
+💡 One Concrete Upgrade: Pick ONE sentence from their draft that could be stronger or more vivid, and show:
+- Before: "<exact sentence from their draft>"
+- After: "<upgraded version>"
+- Why it works: <1 short sentence explaining the improvement>
+Do NOT rewrite the whole paragraph—leave the rest for the student to revise!`;
   }
 
   async function askAICoach() {
